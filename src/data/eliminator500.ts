@@ -252,9 +252,16 @@ export const TASKS: Task[] = [
     warnKm: 200,
     intervalSource: 'Tu Excel: holgura cada 1.000 km, engrase cada 600 km',
     note: 'El manual pide engrasar también después de lluvia o si la ves seca (p. 117).',
-    tools: 'Caballete, limpiador, grasa de cadena, llaves de eje',
+    tools:
+      'Caballete, limpiador apto para O-Ring/X-Ring, cepillo blando de nailon, trapo, valvulina 80W-90, aceitera de pico fino, cartón para la llanta, llaves de eje',
     steps: [
-      { text: 'Limpia y engrasa con la rueda girando a mano.' },
+      {
+        text: 'Limpia con el limpiador, el cepillo de nailon y un trapo, girando la rueda a mano con el motor parado. Nada de queroseno, gasolina, vapor ni cepillo metálico. Deja secar.',
+      },
+      {
+        text: 'Tapa la llanta con un cartón. Pon una gota de valvulina 80W-90 por eslabón, por la cara interior, entre la placa interior y la exterior, a la altura del rodillo.',
+      },
+      { text: 'Espera 5-10 minutos y quita el sobrante con un trapo, para que no salpique la llanta ni el neumático.' },
       { text: `Mide la holgura en el punto más tenso: 20-30 mm (${OM}, p. 118).` },
       { text: 'Si hay que ajustar, afloja las contratuercas y el eje y gira los dos tensores por igual.' },
       { text: 'Aprieta el eje trasero. Pasador nuevo.', torque: 'ejeTras' },
@@ -457,6 +464,26 @@ export const PARTS: Part[] = [
     spec: '43 dientes, paso 520',
     amount: '1 ud',
     taskId: 'arrastre',
+  },
+  {
+    id: 'limpiadorCadena',
+    group: 'Transmisión',
+    name: 'Limpiador de cadena',
+    oem: null,
+    alternatives: 'Cualquier marca que ponga «apto O-Ring/X-Ring» en el envase',
+    spec: 'Apto para retenes O-Ring/X-Ring',
+    amount: 'Lo que pida la cadena',
+    note: 'DID pide un limpiador apto para retenes y prohíbe gasolina, vapor y cepillos metálicos. No uses queroseno: no es lo que recomienda DID. Fuente: tu informe de lubricación de cadenas (19/12/2026).',
+  },
+  {
+    id: 'valvulina',
+    group: 'Transmisión',
+    name: 'Valvulina para la cadena',
+    oem: null,
+    alternatives: 'Motul HD 80W-90 / Liqui Moly Motorbike Gear Oil 80W-90',
+    spec: 'SAE 80W-90 mineral, GL-4 o GL-4/GL-5',
+    amount: 'Unos 8 ml por engrase (estimado)',
+    note: 'Aplícala con aceitera de pico fino. Aguanta menos la lluvia que un spray: repasa después de mojarse. Fuente: tu informe de lubricación de cadenas (19/12/2026).',
   },
   {
     id: 'neumaticoDel',
