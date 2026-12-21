@@ -18,11 +18,11 @@ describe('taskStatus con los datos de tu Excel', () => {
     expect(s.detail).toBe('faltan 182 km');
   });
 
-  it('cadena: 1.287 km pasada desde la revisión de mayo', () => {
+  it('cadena: 1.787 km pasada desde la revisión de mayo', () => {
     const s = taskStatus(task('cadena'), SEED.log.cadena, SEED.km, NOW);
-    expect(s.kmLeft).toBe(-1287);
+    expect(s.kmLeft).toBe(-1787);
     expect(s.level).toBe('over');
-    expect(s.detail).toBe('1.287 km pasado');
+    expect(s.detail).toBe('1.787 km pasado');
   });
 
   it('aceite: faltan 3.713 km y 229 días, como en el Excel', () => {

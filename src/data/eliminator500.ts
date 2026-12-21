@@ -247,21 +247,26 @@ export const TASKS: Task[] = [
   {
     id: 'cadena',
     name: 'Cadena: engrasar y revisar holgura',
-    everyKm: 1000,
+    everyKm: 500,
     everyMonths: null,
-    warnKm: 200,
-    intervalSource: 'Tu Excel: holgura cada 1.000 km, engrase cada 600 km',
-    note: 'El manual pide engrasar también después de lluvia o si la ves seca (p. 117).',
+    warnKm: 100,
+    intervalSource: 'D.I.D: engrasar cada 500 km y limpiar cada 1.000 km',
+    note: 'CUIDADO CON LOS DEDOS: gira la rueda siempre cogiéndola por el neumático, nunca por la cadena ni cerca de la corona. Si el paño se engancha entre la cadena y la corona, arrastra los dedos. Engrasa también después de lluvia o si la ves seca (manual, p. 117).',
     tools:
-      'Caballete, limpiador apto para O-Ring/X-Ring, cepillo blando de nailon, trapo, valvulina 80W-90, aceitera de pico fino, cartón para la llanta, llaves de eje',
+      'Caballete, valvulina mineral SAE 80W-90, pincel suave o jeringa, paños suaves, limpiador NIGRIN para cadenas (una de cada dos veces), cartón, guantes, llaves de eje',
     steps: [
       {
-        text: 'Limpia con el limpiador, el cepillo de nailon y un trapo, girando la rueda a mano con el motor parado. Nada de queroseno, gasolina, vapor ni cepillo metálico. Deja secar.',
+        text: 'Mejor al volver de una ruta, con la cadena templada: el aceite entra mejor. Motor parado, punto muerto, sitio ventilado y sin llamas. Cuidado con el escape caliente.',
       },
       {
-        text: 'Tapa la llanta con un cartón. Pon una gota de valvulina 80W-90 por eslabón, por la cara interior, entre la placa interior y la exterior, a la altura del rodillo.',
+        text: 'Pasa un paño seco por el tramo de abajo, con la rueda quieta; gira la rueda por el neumático y repite. Cada 1.000 km, o si está muy sucia, echa un poco de limpiador NIGRIN en el paño y seca bien. No uses El Milagrito, queroseno, gasolina, vapor ni cepillo metálico.',
       },
-      { text: 'Espera 5-10 minutos y quita el sobrante con un trapo, para que no salpique la llanta ni el neumático.' },
+      {
+        text: 'Tapa la llanta, el neumático y el disco con un cartón. Pon muy poca valvulina 80W-90 por la cara interior: a los lados de los rodillos y sobre los retenes, entre las placas.',
+      },
+      {
+        text: 'Déjala reposar unas horas, mejor toda la noche, y quita todo el sobrante con un paño. Si sobra aceite, salpica. Comprueba que no haya aceite en el neumático ni en el disco ANTES de salir.',
+      },
       { text: `Mide la holgura en el punto más tenso: 20-30 mm (${OM}, p. 118).` },
       { text: 'Si hay que ajustar, afloja las contratuercas y el eje y gira los dos tensores por igual.' },
       { text: 'Aprieta el eje trasero. Pasador nuevo.', torque: 'ejeTras' },
@@ -276,7 +281,12 @@ export const TASKS: Task[] = [
     intervalSource: `${OM}, p. 102`,
     tools: 'Linterna. Pastillas: delanteras 43082-0192 · traseras 43082-0181',
     steps: [
-      { text: 'Grosor mínimo del material: 1 mm.' },
+      {
+        text: 'Mide solo el material de fricción, sin la chapa. Mínimo: 1,0 mm delante y 1,5 mm detrás (manual de propietario, p. 123).',
+      },
+      {
+        text: 'Si una pastilla baja del mínimo, cambia las dos de esa pinza. El manual pide que lo haga un taller Kawasaki (p. 123).',
+      },
       { text: 'Si cambias pastillas: pasadores.', torque: 'pasadores' },
       { text: 'Pinza delantera.', torque: 'pinzaDel' },
       { text: 'Pinza trasera.', torque: 'pinzaTras' },
@@ -470,20 +480,20 @@ export const PARTS: Part[] = [
     group: 'Transmisión',
     name: 'Limpiador de cadena',
     oem: null,
-    alternatives: 'Cualquier marca que ponga «apto O-Ring/X-Ring» en el envase',
-    spec: 'Apto para retenes O-Ring/X-Ring',
-    amount: 'Lo que pida la cadena',
-    note: 'DID pide un limpiador apto para retenes y prohíbe gasolina, vapor y cepillos metálicos. No uses queroseno: no es lo que recomienda DID. Fuente: tu informe de lubricación de cadenas (19/12/2026).',
+    alternatives: 'NIGRIN Moto-Bike limpiador de cadenas (20619) / Motul C1 Chain Clean',
+    spec: 'Los dos se anuncian aptos para O-Ring, X-Ring y Z-Ring',
+    amount: 'NIGRIN 500 ml · Motul 400 ml',
+    note: 'Échalo en un paño, no en la cadena: gastas mucho menos. No uses El Milagrito (pH 12,8) ni queroseno (DID lo desaconseja). Si compras otro, que ponga «apto X-Ring» en el envase.',
   },
   {
     id: 'valvulina',
     group: 'Transmisión',
     name: 'Valvulina para la cadena',
     oem: null,
-    alternatives: 'Motul HD 80W-90 / Liqui Moly Motorbike Gear Oil 80W-90',
-    spec: 'SAE 80W-90 mineral, GL-4 o GL-4/GL-5',
-    amount: 'Unos 8 ml por engrase (estimado)',
-    note: 'Aplícala con aceitera de pico fino. Aguanta menos la lluvia que un spray: repasa después de mojarse. Fuente: tu informe de lubricación de cadenas (19/12/2026).',
+    alternatives: 'Liqui Moly Motorbike Gear Oil 80W-90 (3821) / Motul HD 80W-90',
+    spec: 'Aceite mineral SAE 80W-90. Liqui Moly indica que no ataca los materiales habituales de juntas',
+    amount: '1 L · unos 8 ml por engrase (estimado)',
+    note: 'Regina y Ducati recomiendan aceite mineral SAE 80W-90 en cadenas con retenes. DID no nombra la valvulina: pide un lubricante seguro para retenes. Alternativa en spray apta para X-Ring: Motul C2 o NIGRIN Dry Lube.',
   },
   {
     id: 'neumaticoDel',
