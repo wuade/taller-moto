@@ -255,22 +255,22 @@ export const TASKS: Task[] = [
     everyKm: 500,
     everyMonths: null,
     warnKm: 100,
-    intervalSource: 'D.I.D: engrasar cada 500 km y limpiar cada 1.000 km',
+    intervalSource: 'D.I.D: limpiar cada 500 km. Engrasar: Regina pide cada 400 km y Repsol, cada 500-1.000 km',
     note: 'CUIDADO CON LOS DEDOS: gira la rueda siempre cogiéndola por el neumático, nunca por la cadena ni cerca de la corona. Si el paño se engancha entre la cadena y la corona, arrastra los dedos. Engrasa también después de lluvia o si la ves seca (manual, p. 117).',
     tools:
-      'Caballete, valvulina mineral SAE 80W-90, pincel suave o jeringa, paños suaves, limpiador NIGRIN para cadenas (una de cada dos veces), cartón, guantes, llaves de eje',
+      'Caballete, grasa Motorex Chainlube Road, paños suaves, limpiador NIGRIN para cadenas, cartón, guantes, llaves de eje',
     steps: [
       {
-        text: 'Mejor al volver de una ruta, con la cadena templada: el aceite entra mejor. Motor parado, punto muerto, sitio ventilado y sin llamas. Cuidado con el escape caliente.',
+        text: 'Mejor al volver de una ruta, con la cadena templada: la grasa entra mejor. Motor parado, punto muerto, sitio ventilado y sin llamas. Cuidado con el escape caliente.',
       },
       {
-        text: 'Pasa un paño seco por el tramo de abajo, con la rueda quieta; gira la rueda por el neumático y repite. Cada 1.000 km, o si está muy sucia, echa un poco de limpiador NIGRIN en el paño y seca bien. No uses El Milagrito, queroseno, gasolina, vapor ni cepillo metálico.',
+        text: 'Echa un poco de limpiador NIGRIN en un paño y limpia el tramo de abajo, con la rueda quieta; gira la rueda por el neumático y repite. Quita la pasta negra y seca bien: la grasa va sobre la cadena limpia. No uses El Milagrito, queroseno, gasolina, vapor ni cepillo metálico.',
       },
       {
-        text: 'Tapa la llanta, el neumático y el disco con un cartón. Pon muy poca valvulina 80W-90 por la cara interior: a los lados de los rodillos y sobre los retenes, entre las placas.',
+        text: 'Tapa la llanta, el neumático y el disco con un cartón. Agita el bote de Motorex y rocía una capa fina por la cara interior: a los lados de los rodillos y sobre los retenes, entre las placas. Rocía con la rueda quieta y gírala a mano por el neumático.',
       },
       {
-        text: 'Déjala reposar unas horas, mejor toda la noche, y quita todo el sobrante con un paño. Si sobra aceite, salpica. Comprueba que no haya aceite en el neumático ni en el disco ANTES de salir.',
+        text: 'Espera 10-15 minutos antes de rodar (Regina; Motorex solo dice «dejar actuar») y quita todo el sobrante con un paño. Comprueba que no haya grasa en el neumático ni en el disco ANTES de salir.',
       },
       { text: `Mide la holgura en el punto más tenso: 20-30 mm (${OM}, p. 118).` },
       { text: 'Si hay que ajustar, afloja las contratuercas y el eje y gira los dos tensores por igual.' },
@@ -491,14 +491,24 @@ export const PARTS: Part[] = [
     note: 'Échalo en un paño, no en la cadena: gastas mucho menos. No uses El Milagrito (pH 12,8) ni queroseno (DID lo desaconseja). Si compras otro, que ponga «apto X-Ring» en el envase.',
   },
   {
+    id: 'grasaCadena',
+    group: 'Transmisión',
+    name: 'Grasa de cadena',
+    oem: null,
+    alternatives: 'Motorex Chainlube Road (la que usas) / Motul C2 Chain Lube Road',
+    spec: 'Spray blanco para carretera. Motorex: probado en cadenas O-ring y X-ring',
+    amount: '1 bote',
+    note: 'Es muy adhesiva y puede retener polvo: si ves pasta negra, limpia antes de engrasar. No la mezcles con valvulina: limpia bien la cadena si cambias de producto.',
+  },
+  {
     id: 'valvulina',
     group: 'Transmisión',
-    name: 'Valvulina para la cadena',
+    name: 'Valvulina para la cadena (alternativa a la grasa)',
     oem: null,
     alternatives: 'Liqui Moly Motorbike Gear Oil 80W-90 (3821) / Motul HD 80W-90',
     spec: 'Aceite mineral SAE 80W-90. Liqui Moly indica que no ataca los materiales habituales de juntas',
     amount: '1 L · unos 8 ml por engrase (estimado)',
-    note: 'Regina y Ducati recomiendan aceite mineral SAE 80W-90 en cadenas con retenes. DID no nombra la valvulina: pide un lubricante seguro para retenes. Alternativa en spray apta para X-Ring: Motul C2 o NIGRIN Dry Lube.',
+    note: 'Alternativa barata a la grasa en spray. Regina y Ducati recomiendan aceite mineral SAE 80W-90 en cadenas con retenes. DID no nombra la valvulina: pide un lubricante seguro para retenes.',
   },
   {
     id: 'neumaticoDel',
