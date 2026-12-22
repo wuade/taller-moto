@@ -1,7 +1,7 @@
 import { addExpense } from '../expenses';
 import { buildHistory } from '../history';
 import { buildHistoryPdf } from '../historyPdf';
-import { type AppState, addEntry, seedState } from '../state';
+import { type AppState, addEntry, seedState, setEntryNote } from '../state';
 
 const NOW = new Date('2026-10-12T10:00:00.000Z');
 const latin1 = (bytes: Uint8Array) => Array.from(bytes, (b) => String.fromCharCode(b)).join('');
@@ -15,9 +15,18 @@ describe('historial', () => {
         date: '2026-05-26',
         km: 9531,
         jobs: ['Aceite y filtro', 'Cadena: engrasar y revisar holgura', 'Revisar pastillas y discos'],
+        notes: [],
         place: null,
       },
     ]);
+  });
+
+  it('saca la nota de cada trabajo en el historial y en el PDF', () => {
+    let state = addEntry({ ...seedState(), km: 12000 }, 'bujias', { km: 12000, date: '2026-10-10' }, NOW);
+    state = setEntryNote(state, 'bujias', { km: 12000, date: '2026-10-10' }, 'NGK LMAR9G\na 12 N·m, lo hice yo', NOW);
+    const visit = buildHistory(state, NOW).visits.find((v) => v.date === '2026-10-10');
+    expect(visit?.notes).toEqual([{ job: visit?.jobs[0], note: 'NGK LMAR9G a 12 N·m, lo hice yo' }]);
+    expect(latin1(buildHistoryPdf(buildHistory(state, NOW)))).toContain('NGK LMAR9G a 12 N');
   });
 
   it('pone dónde se hizo: el gasto de un trabajo de ese día, o uno de ese día con esos km', () => {

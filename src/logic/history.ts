@@ -7,7 +7,14 @@ import { compareStatus, describeInterval, isPendingMount, taskStatus } from './s
 // Historial de mantenimiento para enseñarlo, por ejemplo al vender la moto: lo hecho con fechas y km, sin importes.
 
 /** Trabajos hechos el mismo día con los mismos km. */
-export type Visit = { date: string; km: number; jobs: string[]; place: string | null };
+export type Visit = {
+  date: string;
+  km: number;
+  jobs: string[];
+  /** Notas de los trabajos de ese día que la tienen. */
+  notes: { job: string; note: string }[];
+  place: string | null;
+};
 export type BoughtPart = {
   date: string;
   concept: string;
@@ -37,22 +44,34 @@ function placeOf(expenses: Expense[], date: string, km: number, taskIds: string[
 }
 
 function visits(state: AppState): Visit[] {
-  const byVisit = new Map<string, { date: string; km: number; jobs: string[]; taskIds: string[] }>();
+  const byVisit = new Map<
+    string,
+    { date: string; km: number; jobs: string[]; notes: Visit['notes']; taskIds: string[] }
+  >();
   for (const task of TASKS) {
     for (const entry of state.log[task.id] ?? []) {
       // Los registros a 0 km son el estado de fábrica, no un trabajo hecho.
       if (entry.km <= 0) continue;
       const date = entry.date.slice(0, 10);
       const key = `${date}|${entry.km}`;
-      const visit = byVisit.get(key) ?? { date, km: entry.km, jobs: [], taskIds: [] };
+      const visit = byVisit.get(key) ?? { date, km: entry.km, jobs: [], notes: [], taskIds: [] };
       visit.jobs.push(task.name);
+      // En una línea: el PDF corta las líneas él solo.
+      const note = entry.note?.replace(/\s+/g, ' ').trim();
+      if (note) visit.notes.push({ job: task.name, note });
       visit.taskIds.push(task.id);
       byVisit.set(key, visit);
     }
   }
   return [...byVisit.values()]
     .sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km)
-    .map(({ date, km, jobs, taskIds }) => ({ date, km, jobs, place: placeOf(state.expenses, date, km, taskIds) }));
+    .map(({ date, km, jobs, notes, taskIds }) => ({
+      date,
+      km,
+      jobs,
+      notes,
+      place: placeOf(state.expenses, date, km, taskIds),
+    }));
 }
 
 function boughtParts(state: AppState): BoughtPart[] {

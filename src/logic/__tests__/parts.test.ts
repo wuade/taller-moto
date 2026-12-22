@@ -80,6 +80,7 @@ describe('recambios en copias de seguridad', () => {
     const doc = (format: number) =>
       JSON.stringify({ app: 'taller-moto', format, state: { km: 100, log: {}, updated: NOW.toISOString() } });
     expect(parseBackup(doc(1)).km).toBe(100);
-    expect(() => parseBackup(doc(3))).toThrow(/versión más nueva/);
+    expect(parseBackup(doc(2)).km).toBe(100);
+    expect(() => parseBackup(doc(4))).toThrow(/versión más nueva/);
   });
 });

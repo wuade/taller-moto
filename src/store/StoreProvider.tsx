@@ -6,7 +6,7 @@ import { parseBackup } from '../logic/backup';
 import type { DoneWhen } from '../logic/doneWhen';
 import { type ExpenseInput, addExpense, removeExpense, updateExpense } from '../logic/expenses';
 import { todayIso } from '../logic/format';
-import { type AppState, addEntry, importInto, removeEntry, seedState } from '../logic/state';
+import { type AppState, addEntry, importInto, removeEntry, seedState, setEntryNote } from '../logic/state';
 
 // Todo se guarda en el propio móvil: la app funciona igual sin cobertura.
 const STORAGE_KEY = 'taller-moto:state:v1';
@@ -19,8 +19,15 @@ type Store = {
    * Marca un trabajo como hecho con los km actuales, o con la fecha y los km de otro día si se indican.
    * Si se indica, apunta también lo que costó.
    */
-  markDone: (taskId: string, cost?: Pick<ExpenseInput, 'amount' | 'concept' | 'place'>, when?: DoneWhen) => void;
+  markDone: (
+    taskId: string,
+    cost?: Pick<ExpenseInput, 'amount' | 'concept' | 'place'>,
+    when?: DoneWhen,
+    note?: string,
+  ) => void;
   deleteEntry: (taskId: string, entry: LogEntry) => void;
+  /** Pone, cambia o quita (texto vacío) la nota de un trabajo hecho. */
+  setNote: (taskId: string, entry: LogEntry, note: string) => void;
   setOverride: (key: TorqueKey, nm: number, source: string) => void;
   addExpense: (input: ExpenseInput) => void;
   updateExpense: (id: string, input: ExpenseInput) => void;
@@ -83,15 +90,16 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
           const now = new Date();
           return { ...s, km, kmDate: todayIso(now), updated: now.toISOString() };
         }),
-      markDone: (taskId, cost, when) =>
+      markDone: (taskId, cost, when, note) =>
         update((s) => {
           const now = new Date();
           const date = when?.date ?? todayIso(now);
           const km = when?.km ?? s.km;
-          const done = addEntry(s, taskId, { km, date }, now);
+          const done = setEntryNote(addEntry(s, taskId, { km, date }, now), taskId, { km, date }, note ?? '', now);
           return cost ? addExpense(done, { ...cost, date, km, taskId }, now) : done;
         }),
       deleteEntry: (taskId, entry) => update((s) => removeEntry(s, taskId, entry, new Date())),
+      setNote: (taskId, entry, note) => update((s) => setEntryNote(s, taskId, entry, note, new Date())),
       setOverride: (key, nm, source) =>
         update((s) => {
           const now = new Date();

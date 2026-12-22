@@ -1,12 +1,12 @@
 import type { LogEntry } from '../data/eliminator500';
 import type { Expense } from './expenses';
 import { roundCents } from './money';
-import { type AppState, type TorqueOverride, isTorqueKey } from './state';
+import { type AppState, NOTE_MAX, type TorqueOverride, isTorqueKey } from './state';
 
 const APP_ID = 'taller-moto';
-// 2: los gastos pueden llevar su recambio (partId). Una app de formato 1 rechaza estas copias en vez de
-// importarlas sin ese dato.
-const FORMAT = 2;
+// 2: los gastos pueden llevar su recambio (partId). 3: los trabajos pueden llevar una nota.
+// Una app de un formato anterior rechaza estas copias en vez de importarlas perdiendo esos datos.
+const FORMAT = 3;
 
 export class BackupError extends Error {}
 
@@ -28,6 +28,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v);
 const isKm = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 10_000_000;
 
+const text = (v: unknown, max: number): string | undefined =>
+  typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : undefined;
+
 function parseLog(raw: unknown): Record<string, LogEntry[]> {
   if (!isRecord(raw)) throw new BackupError('La copia no tiene historial de mantenimiento.');
   const log: Record<string, LogEntry[]> = {};
@@ -37,14 +40,13 @@ function parseLog(raw: unknown): Record<string, LogEntry[]> {
       if (!isRecord(e) || !isKm(e.km) || !isDay(e.date)) {
         throw new BackupError(`Hay un registro de «${id}» sin km o sin fecha válidos.`);
       }
-      return { km: Math.round(e.km), date: e.date.slice(0, 10) };
+      // Una nota que no sea texto se ignora: nunca hace fallar la lectura de lo guardado en el móvil.
+      const note = text(e.note, NOTE_MAX);
+      return { km: Math.round(e.km), date: e.date.slice(0, 10), ...(note ? { note } : {}) };
     });
   }
   return log;
 }
-
-const text = (v: unknown, max: number): string | undefined =>
-  typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : undefined;
 
 /** Las copias anteriores a los gastos no los traen: se leen como ninguno. */
 function parseExpenses(raw: unknown): Expense[] {

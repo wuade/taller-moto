@@ -49,12 +49,12 @@ function jobs(state: AppState): Sheet {
       names.get(taskId) ?? taskId,
       { int: entry.km },
       cost !== null ? { euros: cost } : null,
-      entry.km === 0 ? 'Punto de partida (de fábrica)' : null,
+      entry.km === 0 ? 'Punto de partida (de fábrica)' : (entry.note ?? null),
     ];
   });
   return {
     name: 'Trabajos hechos',
-    widths: [12, 30, 10, 12, 30],
+    widths: [12, 30, 10, 12, 50],
     header: ['Fecha', 'Trabajo', 'Km', 'Coste', 'Nota'],
     rows,
   };
