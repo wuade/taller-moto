@@ -122,7 +122,12 @@ export function buildHistoryPdf(history: History): Uint8Array<ArrayBuffer> {
         { title: 'Trabajos', width: 0 },
         { title: 'Dónde', width: 128 },
       ]),
-      history.visits.map((v) => [formatDate(v.date), formatInt(v.km), v.jobs.join(', '), v.place ?? '']),
+      history.visits.map((v) => [
+        formatDate(v.date),
+        formatInt(v.km),
+        [v.jobs.join(', '), ...v.notes.map((n) => `${n.job}: ${n.note}`)].join('\n'),
+        v.place ?? '',
+      ]),
     );
 
   doc.heading('Recambios comprados');

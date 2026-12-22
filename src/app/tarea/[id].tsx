@@ -9,6 +9,7 @@ import { costOfEntry } from '../../logic/expenses';
 import { formatDate, formatKm, todayIso } from '../../logic/format';
 import { formatEuros, parseEuros, sumEuros } from '../../logic/money';
 import { unmountedPurchases } from '../../logic/parts';
+import { NOTE_MAX } from '../../logic/state';
 import { describeInterval, isPendingMount, lastEntry, taskStatus } from '../../logic/status';
 import { useStore } from '../../store/StoreProvider';
 import {
@@ -30,7 +31,7 @@ export default function TaskScreen() {
   useKeepAwake();
   const c = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state, markDone, deleteEntry } = useStore();
+  const { state, markDone, deleteEntry, setNote } = useStore();
   const [checked, setChecked] = useState<Record<number, boolean>>({});
   const [confirming, setConfirming] = useState<string | null>(null);
   const [cost, setCost] = useState('');
@@ -41,6 +42,10 @@ export default function TaskScreen() {
   const [dayText, setDayText] = useState(() => formatDate(todayIso()));
   const [dayKmText, setDayKmText] = useState(() => String(state.km));
   const [whenError, setWhenError] = useState<string | null>(null);
+  const [note, setNoteText] = useState('');
+  // Nota de un trabajo ya apuntado que se está escribiendo o cambiando.
+  const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
 
   const task = TASKS.find((t) => t.id === id);
   if (!task) {
@@ -145,6 +150,16 @@ export default function TaskScreen() {
             />
           </View>
           {costError ? <Text style={{ color: c.danger }}>{costError}</Text> : null}
+          <TextInput
+            accessibilityLabel="Nota del trabajo"
+            placeholder="Nota (opcional): aceite usado, quién lo hizo, par aplicado…"
+            placeholderTextColor={c.muted}
+            multiline
+            maxLength={NOTE_MAX}
+            value={note}
+            onChangeText={setNoteText}
+            style={[makeInputStyle(c), styles.noteInput]}
+          />
           {otherDay ? (
             <View style={{ gap: 8 }}>
               <Text style={{ color: c.muted, fontSize: 13 }}>Cuándo lo hiciste y los km que tenía la moto ese día</Text>
@@ -222,7 +237,7 @@ export default function TaskScreen() {
             if ('error' in parsed) return setWhenError(parsed.error);
             when = parsed;
           }
-          markDone(task.id, amount !== null ? { amount, concept: task.name, place } : undefined, when);
+          markDone(task.id, amount !== null ? { amount, concept: task.name, place } : undefined, when, note);
           router.back();
         }}
       />
@@ -239,29 +254,73 @@ export default function TaskScreen() {
         {history.map((entry: LogEntry) => {
           const key = `${entry.km}|${entry.date}`;
           const paid = costOfEntry(state.expenses, task.id, entry.date);
+          const editing = editingNote === key;
           return (
-            <View key={key} style={[styles.historyRow, { borderColor: c.line }]}>
-              <Text style={{ color: c.ink, flex: 1, fontVariant: ['tabular-nums'] }}>
-                {formatDate(entry.date)} · {formatKm(entry.km)}
-                {entry.km === 0 ? ' (de fábrica)' : ''}
-                {paid !== null ? ` · ${formatEuros(paid)}` : ''}
-              </Text>
-              {confirming === key ? (
-                <View style={styles.confirmRow}>
-                  <Button
-                    small
-                    kind="danger"
-                    label={paid !== null ? 'Borrar con su gasto' : 'Borrar'}
-                    onPress={() => {
-                      deleteEntry(task.id, entry);
-                      setConfirming(null);
-                    }}
+            <View key={key} style={[styles.historyItem, { borderColor: c.line }]}>
+              <View style={styles.historyRow}>
+                <Text style={{ color: c.ink, flex: 1, fontVariant: ['tabular-nums'] }}>
+                  {formatDate(entry.date)} · {formatKm(entry.km)}
+                  {entry.km === 0 ? ' (de fábrica)' : ''}
+                  {paid !== null ? ` · ${formatEuros(paid)}` : ''}
+                </Text>
+                {confirming === key ? (
+                  <View style={styles.confirmRow}>
+                    <Button
+                      small
+                      kind="danger"
+                      label={paid !== null ? 'Borrar con su gasto' : 'Borrar'}
+                      onPress={() => {
+                        deleteEntry(task.id, entry);
+                        setConfirming(null);
+                      }}
+                    />
+                    <Button small kind="ghost" label="No" onPress={() => setConfirming(null)} />
+                  </View>
+                ) : (
+                  <View style={styles.confirmRow}>
+                    {editing || entry.km === 0 ? null : (
+                      <Button
+                        small
+                        kind="ghost"
+                        label={entry.note ? 'Editar nota' : 'Nota'}
+                        onPress={() => {
+                          setEditingNote(key);
+                          setNoteDraft(entry.note ?? '');
+                        }}
+                      />
+                    )}
+                    <Button small kind="ghost" label="Quitar" onPress={() => setConfirming(key)} />
+                  </View>
+                )}
+              </View>
+              {editing ? (
+                <View style={{ gap: 6 }}>
+                  <TextInput
+                    accessibilityLabel={`Nota del trabajo del ${formatDate(entry.date)}`}
+                    placeholder="Aceite usado, quién lo hizo, par aplicado…"
+                    placeholderTextColor={c.muted}
+                    multiline
+                    autoFocus
+                    maxLength={NOTE_MAX}
+                    value={noteDraft}
+                    onChangeText={setNoteDraft}
+                    style={[makeInputStyle(c), styles.noteInput]}
                   />
-                  <Button small kind="ghost" label="No" onPress={() => setConfirming(null)} />
+                  <View style={styles.confirmRow}>
+                    <Button
+                      small
+                      label="Guardar nota"
+                      onPress={() => {
+                        setNote(task.id, entry, noteDraft);
+                        setEditingNote(null);
+                      }}
+                    />
+                    <Button small kind="ghost" label="Cancelar" onPress={() => setEditingNote(null)} />
+                  </View>
                 </View>
-              ) : (
-                <Button small kind="ghost" label="Quitar" onPress={() => setConfirming(key)} />
-              )}
+              ) : entry.note ? (
+                <Text style={{ color: c.muted }}>{entry.note}</Text>
+              ) : null}
             </View>
           );
         })}
@@ -274,7 +333,9 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   step: { flexDirection: 'row', gap: 12, borderWidth: 1, borderRadius: 10, padding: 12 },
   stepBody: { flex: 1, minWidth: 0 },
-  historyRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, paddingVertical: 6 },
+  historyItem: { gap: 6, borderBottomWidth: 1, paddingVertical: 6 },
+  historyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  noteInput: { minHeight: 64, textAlignVertical: 'top' },
   confirmRow: { flexDirection: 'row', gap: 6 },
   costRow: { flexDirection: 'row', gap: 8 },
   costInput: { flex: 1, minWidth: 0 },

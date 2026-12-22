@@ -39,7 +39,12 @@ export type Task = {
   steps: Step[];
 };
 
-export type LogEntry = { km: number; date: string };
+export type LogEntry = {
+  km: number;
+  date: string;
+  /** Lo que el propietario quiera recordar de ese trabajo: aceite usado, quién lo hizo, par aplicado... */
+  note?: string;
+};
 
 export const CONFIDENCE: Record<Confidence, { tag: string; note: string }> = {
   doc: { tag: 'Oficial', note: 'Comprobado en tu manual de propietario.' },

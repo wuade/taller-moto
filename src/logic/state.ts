@@ -17,6 +17,9 @@ export type AppState = {
   lastExport?: string;
 };
 
+/** Largo máximo de la nota de un trabajo. */
+export const NOTE_MAX = 500;
+
 /** Fecha de los datos de partida: un estado con esta fecha aún no tiene nada apuntado por el usuario. */
 export const SEED_UPDATED = '2026-10-09T00:00:00.000Z';
 
@@ -41,13 +44,20 @@ function sortEntries(entries: LogEntry[]): LogEntry[] {
   return [...entries].sort((a, b) => a.km - b.km || dayOf(a.date).localeCompare(dayOf(b.date)));
 }
 
-/** Une dos historiales sin perder nada: mismas km y mismo día cuentan como un solo registro. */
+const sameEntry = (a: LogEntry, b: LogEntry) => a.km === b.km && dayOf(a.date) === dayOf(b.date);
+
+/**
+ * Une dos historiales sin perder nada: mismas km y mismo día cuentan como un solo registro.
+ * Si los dos traen nota para el mismo trabajo, se queda la del primero (lo del móvil).
+ */
 export function mergeLogs(a: Record<string, LogEntry[]>, b: Record<string, LogEntry[]>): Record<string, LogEntry[]> {
   const out: Record<string, LogEntry[]> = {};
   for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const seen = new Map<string, LogEntry>();
     for (const e of [...(a[id] ?? []), ...(b[id] ?? [])]) {
-      seen.set(`${e.km}|${dayOf(e.date)}`, { km: e.km, date: dayOf(e.date) });
+      const key = `${e.km}|${dayOf(e.date)}`;
+      const note = seen.get(key)?.note ?? e.note;
+      seen.set(key, { km: e.km, date: dayOf(e.date), ...(note ? { note } : {}) });
     }
     out[id] = sortEntries([...seen.values()]);
   }
@@ -89,6 +99,7 @@ export function importInto(local: AppState, incoming: AppState, now: Date): Impo
   const addedExpenses = merged.expenses.length - local.expenses.length;
   const changed =
     added > 0 ||
+    countNotes(merged.log) !== countNotes(local.log) ||
     addedExpenses > 0 ||
     merged.km !== local.km ||
     merged.kmDate !== local.kmDate ||
@@ -107,7 +118,7 @@ export function addEntry(state: AppState, taskId: string, entry: LogEntry, now: 
 /** Quita un trabajo hecho y lo que se apuntó que costó ese día. */
 export function removeEntry(state: AppState, taskId: string, entry: LogEntry, now: Date): AppState {
   const entries = state.log[taskId] ?? [];
-  const index = entries.findIndex((e) => e.km === entry.km && dayOf(e.date) === dayOf(entry.date));
+  const index = entries.findIndex((e) => sameEntry(e, entry));
   if (index < 0) return state;
   return {
     ...state,
@@ -115,6 +126,26 @@ export function removeEntry(state: AppState, taskId: string, entry: LogEntry, no
     expenses: state.expenses.filter((e) => !(e.taskId === taskId && e.date === dayOf(entry.date))),
     updated: now.toISOString(),
   };
+}
+
+/** Pone, cambia o quita (texto vacío) la nota de un trabajo hecho. */
+export function setEntryNote(state: AppState, taskId: string, entry: LogEntry, note: string, now: Date): AppState {
+  const entries = state.log[taskId] ?? [];
+  const index = entries.findIndex((e) => sameEntry(e, entry));
+  if (index < 0) return state;
+  const clean = note.trim().slice(0, NOTE_MAX);
+  if ((entries[index].note ?? '') === clean) return state;
+  const { note: _old, ...rest } = entries[index];
+  const changed: LogEntry = clean ? { ...rest, note: clean } : rest;
+  return {
+    ...state,
+    log: { ...state.log, [taskId]: entries.map((e, i) => (i === index ? changed : e)) },
+    updated: now.toISOString(),
+  };
+}
+
+function countNotes(log: Record<string, LogEntry[]>): number {
+  return Object.values(log).reduce((n, entries) => n + entries.filter((e) => e.note).length, 0);
 }
 
 export function countEntries(log: Record<string, LogEntry[]>): number {
